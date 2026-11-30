@@ -1,0 +1,14 @@
+{
+  "name": "ghartrack",
+  "private": true,
+  "version": "1.0.0",
+  "description": "GharTrack – Speak your dream home into reality. Voice-first home design & construction tracking for Indian families.",
+  "workspaces": ["packages/*", "apps/*"],
+  "scripts": {
+    "dev": "npm run dev -w @ghartrack/api & npm run dev -w @ghartrack/web",
+    "build": "npm run build -w @ghartrack/api && npm run build -w @ghartrack/web",
+    "test": "npm run test -w @ghartrack/core",
+    "typecheck": "npm run typecheck --workspaces --if-present"
+  },
+  "engines": { "node": ">=22.13" }
+}
