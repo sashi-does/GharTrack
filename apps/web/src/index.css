@@ -1,0 +1,96 @@
+@import '@fontsource-variable/inter-tight';
+@import '@fontsource/instrument-serif/400.css';
+@import '@fontsource/instrument-serif/400-italic.css';
+@import '@fontsource-variable/jetbrains-mono';
+@import 'tailwindcss';
+
+/*
+ * GharTrack design system — neutral zinc surfaces, near-black primary, one blue accent.
+ * Token names are semantic: "brand" = ink/neutral scale, "saffron" = accent (blue).
+ */
+@theme {
+  --color-brand-50: #f4f4f5;
+  --color-brand-100: #e4e4e7;
+  --color-brand-500: #52525b;
+  --color-brand-600: #27272a;
+  --color-brand-700: #18181b;
+  --color-brand-900: #09090b;
+  --color-saffron-100: #eaf1ff;
+  --color-saffron-400: #6b9bff;
+  --color-saffron-500: #2563eb;
+  --color-saffron-600: #1d4ed8;
+  --color-cream: #fafafa;
+  --color-ink: #18181b;
+  --color-muted: #71717a;
+  --color-line: #e4e4e7;
+  --color-ok: #16a34a;
+  --color-warn: #d97706;
+
+  --font-sans: 'Inter Tight Variable', 'Noto Sans', 'Noto Sans Devanagari', 'Noto Sans Telugu', 'Noto Sans Tamil', 'Noto Sans Kannada', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-serif: 'Instrument Serif', 'Times New Roman', serif;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, 'SF Mono', Menlo, monospace;
+
+  --animate-pulse-ring: pulse-ring 2s cubic-bezier(0.2, 0.6, 0.4, 1) infinite;
+  @keyframes pulse-ring {
+    0% { transform: scale(0.95); opacity: 0.45; }
+    100% { transform: scale(1.45); opacity: 0; }
+  }
+}
+
+html, body, #root { height: 100%; }
+body {
+  @apply bg-cream text-ink antialiased;
+  font-feature-settings: 'cv11', 'ss01';
+  -webkit-tap-highlight-color: transparent;
+  letter-spacing: -0.005em;
+}
+h1, h2, h3 { letter-spacing: -0.02em; }
+
+@utility card { @apply rounded-2xl border border-line bg-white shadow-[0_1px_2px_rgba(16,24,40,0.04)]; }
+@utility chip { @apply inline-flex items-center gap-1.5 rounded-full border border-line bg-white px-3 py-1.5 text-[13px] leading-none text-ink/80 transition hover:border-zinc-300 hover:bg-zinc-50 active:scale-[0.98]; }
+@utility btn { @apply inline-flex items-center justify-center gap-2 rounded-full px-4 py-2.5 text-sm font-medium leading-none transition active:scale-[0.98] disabled:opacity-50; }
+@utility btn-primary { @apply btn bg-zinc-900 text-white hover:bg-zinc-800; }
+@utility btn-accent { @apply btn bg-saffron-500 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.2)] hover:bg-saffron-600; }
+@utility btn-ghost { @apply btn border border-line bg-white text-ink hover:bg-zinc-50; }
+@utility input { @apply w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-[15px] outline-none transition placeholder:text-zinc-400 focus:border-zinc-400 focus:ring-4 focus:ring-zinc-100; }
+@utility label { @apply font-mono text-[11px] font-medium uppercase tracking-[0.08em] text-muted; }
+@utility eyebrow { @apply inline-flex items-center gap-2 text-[13px] text-muted before:size-1.5 before:rounded-full before:bg-saffron-500 before:content-['']; }
+@utility display { @apply font-serif font-normal tracking-[-0.015em]; }
+@utility scrollbar-none { scrollbar-width: none; &::-webkit-scrollbar { display: none; } }
+
+/* ---------- Form controls ---------- */
+@layer base {
+  select {
+    appearance: none;
+    background-color: #fff;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%2371717a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m7 15 5 5 5-5'/%3E%3Cpath d='m7 9 5-5 5 5'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.7rem center;
+    background-size: 14px;
+    padding-right: 2.1rem !important;
+    cursor: pointer;
+  }
+  select:focus-visible { outline: none; border-color: #a1a1aa; box-shadow: 0 0 0 4px #f4f4f5; }
+  input[type='number'] { -moz-appearance: textfield; }
+  input[type='number']::-webkit-outer-spin-button,
+  input[type='number']::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+  input[type='date'] { font-variant-numeric: tabular-nums; }
+  input[type='date']::-webkit-calendar-picker-indicator { opacity: 0.45; cursor: pointer; }
+  input[type='date']::-webkit-calendar-picker-indicator:hover { opacity: 0.8; }
+  ::selection { background: #dbe7ff; }
+  :focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; }
+  input:focus-visible, textarea:focus-visible, select:focus-visible { outline: none; }
+}
+
+@utility checkbox {
+  @apply relative size-[18px] shrink-0 cursor-pointer appearance-none rounded-[5px] border border-zinc-300 bg-white transition;
+  &:hover { @apply border-zinc-400; }
+  &:checked {
+    @apply border-zinc-900 bg-zinc-900;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E");
+    background-size: 12px; background-position: center; background-repeat: no-repeat;
+  }
+  &:focus-visible { @apply ring-4 ring-zinc-100 outline-none; }
+}
+
+@utility field-group { @apply flex items-center rounded-xl border border-line bg-white transition focus-within:border-zinc-400 focus-within:ring-4 focus-within:ring-zinc-100; }
