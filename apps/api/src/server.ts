@@ -7,6 +7,7 @@ import { config } from './config.js';
 import { MIME, photoDir } from './photos.js';
 import { authRoutes } from './routes/auth.js';
 import { projectRoutes } from './routes/projects.js';
+import { ttsRoutes } from './routes/tts.js';
 
 export function buildServer() {
   const app = Fastify({ logger: { level: process.env.LOG_LEVEL || 'info' }, bodyLimit: 10 * 1024 * 1024 });
@@ -23,6 +24,7 @@ export function buildServer() {
     api.get('/health', async () => ({ ok: true, service: 'ghartrack-api', time: new Date().toISOString() }));
     api.register(authRoutes);
     api.register(projectRoutes);
+    api.register(ttsRoutes);
     api.get<{ Params: { file: string } }>('/photos/:file', async (req, reply) => {
       const file = path.basename(req.params.file);
       const full = path.join(photoDir, file);

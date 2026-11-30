@@ -20,6 +20,8 @@ export function SettingsPage() {
   const nav = useNavigate();
   const [mode, setMode] = useState<'server' | 'browser' | null>(null);
   useEffect(() => { backendMode().then(setMode); }, []);
+  const [natural, setNatural] = useState<boolean | null>(null);
+  useEffect(() => { fetch('/api/tts').then((r) => r.json()).then((j) => setNatural(!!j?.enabled)).catch(() => setNatural(false)); }, []);
 
   const saveProfile = async () => {
     try { useAuth.getState().setUser(await authApi.update({ name, lang })); notify('Profile saved'); }
@@ -47,6 +49,11 @@ export function SettingsPage() {
         </div>
         <p className="mt-2 text-xs text-muted">Mixing languages is fine — e.g. Telugu with English words. Room and material names are understood in all five.</p>
         <div className="mt-5"><Switch checked={!muted} onChange={toggleMute} label="Spoken replies" description="GharTrack reads back entries and answers aloud" /></div>
+        <div className="mt-3 flex items-start gap-3 rounded-xl border border-line px-4 py-3 text-sm">
+          <span className={natural ? 'mt-1.5 size-2 shrink-0 rounded-full bg-ok' : 'mt-1.5 size-2 shrink-0 rounded-full bg-zinc-300'} />
+          <span><span className="font-medium">{natural ? 'Natural voice · Cartesia Sonic' : 'Browser voice'}</span>
+            <span className="block text-[13px] text-muted">{natural ? 'Replies use native voices: Sana (Hindi/English), Ramya (Telugu), Anitha (Tamil), Chaitra (Kannada).' : 'Set CARTESIA_API_KEY on the server to enable natural, human-like voices.'}</span></span>
+        </div>
         <div className="mt-3 rounded-xl border border-line px-4 py-3 text-sm">
           <span className="font-medium">Microphone support: </span>
           {voice.supported ? <span className="text-brand-700">voice input available in this browser ✓</span> : <span className="text-saffron-600">not available here — use Chrome or Edge for voice. Typing works everywhere.</span>}

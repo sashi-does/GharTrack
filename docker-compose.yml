@@ -1,5 +1,5 @@
 # GharTrack — `docker compose up --build`, then open http://localhost:8080
-# No API keys or secrets required.
+# No API keys or secrets required. Optional: put CARTESIA_API_KEY in a .env file for natural voices.
 services:
   api:
     build:
@@ -9,6 +9,8 @@ services:
       PORT: 8787
       DATA_DIR: /data
       LOG_LEVEL: info
+      # Optional: natural voices via Cartesia. Without it the app uses the browser's voice.
+      CARTESIA_API_KEY: ${CARTESIA_API_KEY:-}
     volumes:
       - ghartrack-data:/data
     restart: unless-stopped

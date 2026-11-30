@@ -7,6 +7,8 @@ You describe the house you want in your own language (English, हिंदी, 
 > Built for *Build for Bharat — Round 2*. Theme: **Livelihoods and small business / Everyday access for all**.
 > Problem: about 98.5 lakh Indian households build homes for their own use each year (MoSPI). Design ideas, site updates, receipts and payments end up scattered across WhatsApp, notebooks and memory.
 
+**Live demo:** https://ghartrack.vercel.app — click **Try the demo account** (best in Chrome or Edge for voice).
+
 ---
 
 ## Quick start (no API keys, no secrets)
@@ -19,6 +21,8 @@ docker compose up --build
 That's it. Sign up with any email, or click **Try the demo account** on the login page to open a sample home that is 4 months into construction. Data is stored in SQLite on a named Docker volume (`ghartrack-data`).
 
 GharTrack is an **installable PWA**: in Chrome use *Install app* (desktop) or *Add to Home screen* (Android). It opens full-screen, and the app shell and site photos are cached, so it still loads on a weak connection at the site.
+
+**Optional: natural voices.** Add `CARTESIA_API_KEY=...` to a `.env` file next to `docker-compose.yml` (see `.env.example`). Spoken replies then use Cartesia Sonic with native voices: Sana (Hindi and Indian English), Ramya (Telugu), Anitha (Tamil) and Chaitra (Kannada). The key stays on the server, and without it the app uses the browser's own voice.
 
 > **Voice input** uses the browser's built-in Web Speech API, so no keys are needed. It works in Chrome, Edge and Android Chrome on `localhost` or HTTPS. In other browsers the app falls back to typing automatically, and every voice screen also has a **Type instead** option.
 
@@ -112,6 +116,9 @@ ghartrack/
 - **One domain core.** The API and the browser's offline mode run the *same* `@ghartrack/core` logic.
 - **PWA.** A Workbox service worker precaches the app shell, caches site photos, and fetches project data network-first so the last data you saw still shows when the network drops.
 
+### Deployment on Vercel
+`vercel.json` deploys the web app as a static site, plus one serverless function (`api/tts.ts`) for natural voices. Vercel's filesystem doesn't persist, so the hosted demo uses the **browser storage backend**: accounts, homes and records are kept in the visitor's browser, using the same `@ghartrack/core` logic. Use `docker compose up` for the full stack with server-side SQLite.
+
 ### API
 All `/api/projects*` routes need `Authorization: Bearer <token>`, and a user can only see their own homes.
 
@@ -120,6 +127,7 @@ All `/api/projects*` routes need `Authorization: Bearer <token>`, and a user can
 | GET | `/api/health` | Health check |
 | POST | `/api/auth/signup` · `/api/auth/login` | Create an account / sign in → `{ token, user }` |
 | POST | `/api/auth/demo` | Fresh demo account with a sample home |
+| GET/POST | `/api/tts` | Natural-voice status / synthesize speech (`{ text, lang }` → `audio/mpeg`) |
 | GET/PATCH | `/api/auth/me` | Current user / update name & language |
 | GET | `/api/projects` | List my homes |
 | DELETE | `/api/projects/:id` | Delete a home |
@@ -140,6 +148,7 @@ All `/api/projects*` routes need `Authorization: Bearer <token>`, and a user can
 | `DATA_DIR` | `./data` (`/data` in Docker) | SQLite database and photos |
 | `LOG_LEVEL` | `info` | Fastify log level |
 | `CORS_ORIGIN` | `*` | Allowed origin(s) |
+| `CARTESIA_API_KEY` | — | Optional. Turns on natural voice replies via `/api/tts`; it is only ever read on the server. |
 | `AUTH_SECRET` | auto-generated | Session signing key. If it isn't set, a random key is created on first start and stored in `DATA_DIR`, so nothing needs configuring. |
 
 ---

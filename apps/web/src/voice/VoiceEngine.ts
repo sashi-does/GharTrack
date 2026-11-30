@@ -115,9 +115,53 @@ export class VoiceEngine {
   stop() { if (this.active) try { this.active.stop(); } catch { /* noop */ } }
   cancel() { if (this.active) try { this.active.abort(); } catch { /* noop */ } this.active = null; }
 
-  speak(text: string, lang: LangCode = 'en'): Promise<void> {
+  /** Natural cloud voice (Cartesia via /api/tts) when available; otherwise the browser's built-in voice. */
+  natural: boolean | null = null; // null = unknown until first attempt
+  private audio: HTMLAudioElement | null = null;
+  private audioCache = new Map<string, string>();
+  private speakSeq = 0;
+
+  async speak(text: string, lang: LangCode = 'en'): Promise<void> {
+    if (this.muted || !text) return;
+    this.stopSpeaking();
+    const seq = ++this.speakSeq;
+    if (this.natural !== false) {
+      try {
+        const url = await this.fetchNatural(text, lang);
+        if (seq !== this.speakSeq) return; // superseded or cancelled while loading
+        if (url) { await this.playUrl(url); return; }
+      } catch { /* fall through to the browser voice */ }
+    }
+    if (seq === this.speakSeq) await this.speakBrowser(text, lang);
+  }
+
+  private async fetchNatural(text: string, lang: LangCode): Promise<string | null> {
+    const key = `${lang}|${text}`;
+    const hit = this.audioCache.get(key);
+    if (hit) return hit;
+    const res = await fetch('/api/tts', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ text: text.slice(0, 600), lang }), signal: AbortSignal.timeout(6000) });
+    if (res.status === 501 || res.status === 404 || res.status === 405) { this.natural = false; return null; }
+    if (!res.ok || !(res.headers.get('content-type') || '').includes('audio')) { if (!(res.headers.get('content-type') || '').includes('json')) this.natural = false; return null; }
+    this.natural = true;
+    const url = URL.createObjectURL(await res.blob());
+    if (this.audioCache.size > 60) { const [k, u] = this.audioCache.entries().next().value!; URL.revokeObjectURL(u); this.audioCache.delete(k); }
+    this.audioCache.set(key, url);
+    return url;
+  }
+
+  private playUrl(url: string): Promise<void> {
     return new Promise<void>((resolve) => {
-      if (!this.ttsSupported || this.muted || !text) return resolve();
+      const a = new Audio(url);
+      this.audio = a;
+      const done = () => { if (this.audio === a) this.audio = null; resolve(); };
+      a.onended = done; a.onerror = done; a.onpause = done;
+      a.play().catch(done);
+    });
+  }
+
+  private speakBrowser(text: string, lang: LangCode): Promise<void> {
+    return new Promise<void>((resolve) => {
+      if (!this.ttsSupported) return resolve();
       speechSynthesis.cancel();
       const u = new SpeechSynthesisUtterance(text.replace(/₹\s?/g, '').replace(/(\d),(\d)/g, '$1$2'));
       const tag = bcp(lang);
@@ -125,7 +169,6 @@ export class VoiceEngine {
       const vs = this.voices.length ? this.voices : speechSynthesis.getVoices();
       const v = vs.find((x) => x.lang === tag) || vs.find((x) => x.lang.startsWith(tag.slice(0, 2))) || vs.find((x) => x.lang === 'en-IN');
       if (v) u.voice = v;
-      u.rate = 1.0;
       let finished = false;
       const end = () => { if (!finished) { finished = true; resolve(); } };
       u.onend = end; u.onerror = end;
@@ -134,7 +177,11 @@ export class VoiceEngine {
     });
   }
 
-  stopSpeaking() { if (this.ttsSupported) speechSynthesis.cancel(); }
+  stopSpeaking() {
+    this.speakSeq++;
+    if (this.audio) { const a = this.audio; this.audio = null; a.pause(); }
+    if (this.ttsSupported) speechSynthesis.cancel();
+  }
 }
 
 export function errorMessage(code: string): string {
